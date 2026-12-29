@@ -6,59 +6,97 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import com.course.demoHibernate.entity.Course;
 import com.course.demoHibernate.entity.InstructionDetails;
 import com.course.demoHibernate.entity.Instructor;
+import com.course.demoHibernate.repository.CourseRepository;
 import com.course.demoHibernate.repository.InstructionDetailsRepository;
 import com.course.demoHibernate.repository.InstructorRepository;
 
 @SpringBootApplication
-public class DemoHibernateApplication implements CommandLineRunner{
-	private final InstructorRepository instructorRepository;
-	private final InstructionDetailsRepository instructionDetailsRepository;
+public class DemoHibernateApplication implements CommandLineRunner {
 
-	public DemoHibernateApplication(InstructorRepository instructorRepository,
-									InstructionDetailsRepository instructionDetailsRepository
-	) {
-		this.instructorRepository = instructorRepository;
-		this.instructionDetailsRepository = instructionDetailsRepository;
-	}
+    private final InstructorRepository instructorRepository;
+    private final InstructionDetailsRepository instructionDetailsRepository;
+    private final CourseRepository courseRepository;
 
-	public static void main(String[] args) {
-		SpringApplication.run(DemoHibernateApplication.class, args);
-	}
+    public DemoHibernateApplication(
+            InstructorRepository instructorRepository,
+            InstructionDetailsRepository instructionDetailsRepository,
+            CourseRepository courseRepository) {
 
-	@Override
-	public void run(String... args) throws Exception {
-		instructionDetailsRepository.deleteAll();
-		instructorRepository.deleteAll();		
+        this.instructorRepository = instructorRepository;
+        this.instructionDetailsRepository = instructionDetailsRepository;
+        this.courseRepository = courseRepository;
+    }
 
-		if (instructorRepository.findAll().isEmpty()){
-			Instructor instructor = new Instructor("Felipe", "felipe@gmail.com", new InstructionDetails("Luv2Code","TI"));
+    public static void main(String[] args) {
+        SpringApplication.run(DemoHibernateApplication.class, args);
+    }
 
-			instructor.obterDescricao();
+    @Override
+    public void run(String... args) throws Exception {
 
-			Instructor instructorCreated = instructorRepository.save(instructor);
+        // Limpando banco
+        courseRepository.deleteAll();
+        instructorRepository.deleteAll();
+        instructionDetailsRepository.deleteAll();
 
-			instructorCreated.obterDescricao();
+        if (instructorRepository.findAll().isEmpty()) {
 
-			instructorRepository.deleteAll();
+            // Criando Instructor
+            Instructor instructor = new Instructor(
+                    "Felipe",
+                    "felipe@gmail.com",
+                    new InstructionDetails("Luv2Code", "TI")
+            );
 
-			List<Instructor> listaInstrcutor = instructorRepository.findAll();
-			if (listaInstrcutor.isEmpty()) {
-				System.out.println("Instructor table está vazia");
-			} else {
-				for (Instructor i : listaInstrcutor){
-					i.obterDescricao();
-				}
-			}
-			List<InstructionDetails> listaInstructionDetails = instructionDetailsRepository.findAll();
-			if (listaInstructionDetails.isEmpty()) {
-				System.out.println("Instructor Details table está vazia");
-			} else {
-				for (InstructionDetails i : listaInstructionDetails){
-					i.obterDescricao();
-				}
-			}
-		}
-	}
+            Instructor instructorCreated = instructorRepository.save(instructor);
+
+            instructorCreated.obterDescricao();
+
+            // Criando Courses associados ao Instructor
+            Course course1 = new Course("Java Spring Boot", instructorCreated);
+            Course course2 = new Course("Hibernate", instructorCreated);
+            Course course3 = new Course("JPA", instructorCreated);
+
+            courseRepository.save(course1);
+            courseRepository.save(course2);
+            courseRepository.save(course3);
+
+            // Listando Courses
+            System.out.println("\n--- COURSES CADASTRADOS ---");
+
+            List<Course> courses = courseRepository.findAll();
+
+            for (Course course : courses) {
+                System.out.println(
+                        "Course [" + course.getId() + "] " +
+                        course.getTittle() +
+                        " | Instructor: " + course.getInstructor().getName()
+                );
+            }
+
+            // Excluindo Courses
+            courseRepository.deleteAll();
+
+            System.out.println("\n--- VERIFICANDO COURSES ---");
+
+            if (courseRepository.findAll().isEmpty()) {
+                System.out.println("Course table está vazia");
+            }
+
+            // Verificando Instructor
+            System.out.println("\n--- VERIFICANDO INSTRUCTOR ---");
+
+            instructorRepository.findAll()
+                    .forEach(Instructor::obterDescricao);
+
+            // Verificando InstructionDetails
+            System.out.println("\n--- VERIFICANDO INSTRUCTION DETAILS ---");
+
+            instructionDetailsRepository.findAll()
+                    .forEach(InstructionDetails::obterDescricao);
+        }
+    }
 }
