@@ -1,12 +1,5 @@
 spring.application.name=demoHibernate
 
-# MVC
-#spring.mvc.servlet.path=/api/v1
-
-# Security
-#spring.security.user.name=your_user_name
-#spring.security.user.password=your_password
-
 # Server
 server.port=8080
 
@@ -17,9 +10,5 @@ spring.datasource.driver-class-name=org.sqlite.JDBC
 # Hibernate
 spring.jpa.database-platform=org.hibernate.community.dialect.SQLiteDialect
 spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+spring.jpa.show-sql=false
 spring.jpa.properties.hibernate.format_sql=true
-
-# OpenAPI / Swagger
-springdoc.api-docs.path=/api-docs
-springdoc.swagger-ui.path=/swagger-ui.html
